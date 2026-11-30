@@ -8,9 +8,8 @@ const getAllStudentViewCourses = async (req, res) => {
       level = [],
       primaryLanguage = [],
       sortBy = "price-lowtohigh",
+      search = "",
     } = req.query;
-
-    console.log(req.query, "req.query");
 
     let filters = { isPublised: true };
     if (category.length) {
@@ -21,6 +20,15 @@ const getAllStudentViewCourses = async (req, res) => {
     }
     if (primaryLanguage.length) {
       filters.primaryLanguage = { $in: primaryLanguage.split(",") };
+    }
+    if (search.trim()) {
+      const escapedSearch = search.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      filters.$or = [
+        { title: { $regex: escapedSearch, $options: "i" } },
+        { subtitle: { $regex: escapedSearch, $options: "i" } },
+        { instructorName: { $regex: escapedSearch, $options: "i" } },
+        { category: { $regex: escapedSearch, $options: "i" } },
+      ];
     }
 
     let sortParam = {};
